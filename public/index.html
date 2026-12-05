@@ -555,7 +555,22 @@ let startSelectionMode=false,startMarker=null,showCoveredLinks=false,showMapLabe
 // Calcule le nombre total de lieux à découvrir et l’affiche dans le compteur.
 const TOTAL=POI.length+1;document.getElementById('tot').textContent=TOTAL;
 // Trouve le lieu le plus proche à portée, en donnant priorité au banc du canal lorsqu’on est près de lui.
-function nearby(){let best=null,bd=8;for(const q of POI){const d=dEdge(q.o,P.x,P.y);if(d<bd){bd=d;best=q}}if(Math.hypot(P.x-D.bench[0],P.y-D.bench[1])<9)best=BEN;return best}
+// Several landmarks (Morisset, UCU, Montpetit, Lamoureux, Vanier, Social Sciences) share one connected outline on the map.
+// A place triggers when the character is within 8 units of its outline; on a shared outline it must also be the
+// closest of those places and within FACT_RADIUS of its own spot, so each building shows its own fun fact.
+const FACT_RADIUS=60;
+const SHARED_SHAPES=new Set(POI.map(q=>q.i).filter((i,k,all)=>all.indexOf(i)!==k));
+function nearby(){
+ let best=null,bestDist=Infinity;
+ for(const q of POI){
+  if(dEdge(q.o,P.x,P.y)>=8)continue;
+  const dist=Math.hypot(P.x-q.x,P.y-q.y);
+  if(SHARED_SHAPES.has(q.i)&&dist>FACT_RADIUS)continue;
+  if(dist<bestDist){bestDist=dist;best=q}
+ }
+ if(Math.hypot(P.x-D.bench[0],P.y-D.bench[1])<9)best=BEN;
+ return best;
+}
 
 // Grid and route state used for collision-aware, eight-direction A* navigation.
 const GRID=2,COLS=Math.ceil(W/GRID),ROWS=Math.ceil(H/GRID),walkCache=new Map();
