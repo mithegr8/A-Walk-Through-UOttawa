@@ -1077,8 +1077,7 @@ function draw(){
  ctx.save();ctx.translate(1.2,1.6);ctx.fillStyle='rgba(0,0,0,.2)';for(const o of V)if(o.t==='b')ctx.fill(o.p,'evenodd');ctx.restore();
 // Dessine par-dessus les ombres les bâtiments visibles avec leur couleur.
  for(const o of V)if(o.t==='b'){ctx.fillStyle='#4b2e22';ctx.fill(o.p,'evenodd')}
-// Met en surbrillance les zones correspondant aux lieux déjà visités.
- ctx.fillStyle='rgba(140,210,110,.6)';for(const q of POI)if(visited.has(q.n))ctx.fill(q.o.p,'evenodd');
+// Visited places keep their normal colour; the green ✓ pin over each one shows it has been discovered.
 // Dessine le banc du canal à partir de ses coordonnées cartographiques.
  ctx.fillStyle='#7a5b3a';ctx.fillRect(D.bench[0]-1.6,D.bench[1]-.6,3.2,1.2);
  // Draw the active route as a dashed line, including the current player position.
