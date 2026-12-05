@@ -25,11 +25,26 @@ canvas{display:block;width:100%;height:100%;touch-action:none}canvas:focus-visib
 /* Place le compteur à gauche et l’aide de commande à droite. */
 #hud{left:12px}#hint{right:12px;font-size:13px;opacity:.85}
 /* Style la boîte de texte contextuelle, centrée en bas et masquée au départ. */
-#box{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(520px,92vw);background:var(--card);border-radius:16px;padding:14px 16px;box-shadow:0 4px 20px rgba(0,0,0,.25);display:none}
+#box{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(560px,92vw);background:var(--card);border-radius:18px;border:2px solid var(--accent);border-top-width:6px;padding:16px 46px 16px 18px;box-shadow:0 10px 34px rgba(0,0,0,.32);display:none}
+#box.open{display:block;animation:factIn .45s cubic-bezier(.2,.9,.3,1.25)}
+@keyframes factIn{from{opacity:0;transform:translate(-50%,24px) scale(.94)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+.fact-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.fact-badge{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--accent);color:#fff;font:bold 13px Georgia,serif;letter-spacing:.06em;text-transform:uppercase}
+.fact-count{font:13px Georgia,serif;opacity:.75;white-space:nowrap}
+#box h3{margin:0 0 4px;font:bold 21px/1.25 Georgia,serif;color:var(--accent)}
+#box .fact-story{margin:0;font-size:17px;line-height:1.45}
+#box .fact-end{margin:10px 0 0;padding-top:10px;border-top:1px solid rgba(45,42,38,.15)}
+.fact-progress{height:6px;margin-top:12px;border-radius:3px;background:rgba(45,42,38,.12);overflow:hidden}
+.fact-progress span{display:block;height:100%;background:var(--accent);border-radius:3px;transition:width .6s ease}
+.fact-close{position:absolute;top:10px;right:10px;width:32px;height:32px;display:grid;place-items:center;padding:0;border:0;border-radius:50%;background:transparent;color:var(--ink);font:22px/1 Georgia,serif;cursor:pointer;opacity:.7}
+.fact-close:hover,.fact-close:focus-visible{opacity:1;background:rgba(45,42,38,.08)}
 /* Définit la couleur des titres et l’espacement du texte dans la boîte. */
-#box b{color:var(--accent)}#box p{margin:4px 0 0;line-height:1.4}
+#box b{color:var(--accent)}
 /* Style le bouton d’interaction en bas de l’écran et le masque avant qu’il soit utile. */
-#act{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);background:var(--accent);color:#fff;border:0;border-radius:24px;padding:12px 22px;font:16px Georgia,serif;display:none;cursor:pointer}
+#act{position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);background:var(--accent);color:#fff;border:3px solid #fff;border-radius:28px;padding:13px 24px;font:bold 17px Georgia,serif;display:none;cursor:pointer;box-shadow:0 6px 22px rgba(200,85,61,.45);animation:actPulse 1.6s ease-in-out infinite}
+@keyframes actPulse{0%,100%{box-shadow:0 6px 22px rgba(200,85,61,.45),0 0 0 0 rgba(200,85,61,.55)}50%{box-shadow:0 6px 22px rgba(200,85,61,.45),0 0 0 14px rgba(200,85,61,0)}}
+@media (prefers-reduced-motion:reduce){#act,#box.open{animation:none}}
+@media (min-width:3840px) and (min-aspect-ratio:4/1){body.panorama-display #box{width:min(820px,60vw);padding:22px 60px 22px 26px}body.panorama-display #box h3{font-size:30px}body.panorama-display #box .fact-story{font-size:24px}body.panorama-display .fact-badge,body.panorama-display .fact-count{font-size:18px}body.panorama-display #act{font-size:24px;padding:18px 32px}}
 /* Ferme les styles et démarre le contenu visible de la page. */
 
 /* Search controls for finding a campus building. */
@@ -147,9 +162,8 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 @media(max-width:520px){#toolsPanel .tools-content{width:calc(100vw - 24px);max-height:78vh}#toolsPanel .tool-group>summary{padding:14px 13px;font-size:16px}}
 
 
-/* Keep both route-directions panels anchored in the bottom-left corner. */
-#routeInfo,#textRouteGuide{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;left:12px!important;right:auto!important;transform:none!important;max-height:42vh!important}
-#routeInfo{width:min(310px,calc(100vw - 24px))!important}
+/* Text-only directions stay in the bottom-left corner; the route panel is attached under the search bar by placeRoutePanel(). */
+#textRouteGuide{top:auto!important;bottom:calc(env(safe-area-inset-bottom,0px) + 12px)!important;left:12px!important;right:auto!important;transform:none!important;max-height:42vh!important}
 #textRouteGuide{width:min(360px,calc(100vw - 24px))!important}
 
 
@@ -221,6 +235,7 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 @media(max-width:600px){#streetViewToolbar{top:8px;gap:5px;padding:7px;width:calc(100vw - 16px)}#streetViewToolbar .street-heading{flex-basis:100%;align-items:center;margin:0}#streetViewToolbar button,#streetViewToolbar a{min-height:38px;padding:7px 10px;font-size:13px}#streetViewSetup{padding-top:120px}}
 @media(min-width:3840px) and (min-aspect-ratio:4/1){#streetViewToolbar{top:22px;width:min(1100px,calc(100vw - 48px));padding:14px 18px;gap:12px}#streetViewTitle{font-size:20px}#streetViewCoords{font-size:16px}#streetViewToolbar button,#streetViewToolbar a{min-height:52px;padding:12px 18px;font-size:18px}#streetViewSetupCard{width:min(700px,70vw);padding:30px}#streetViewSetupCard h2{font-size:26px}#streetViewSetupCard p,#streetViewKeyForm label{font-size:18px}#streetViewApiKey{font-size:18px;padding:14px}}
 
+
 </style></head><body>
 <!-- Crée le canevas qui affichera la carte et le personnage. -->
 <canvas id="c" tabindex="0" aria-label="Interactive campus map. Scroll the mouse wheel to zoom at the pointer; the view follows the character while she moves."></canvas>
@@ -263,7 +278,7 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
     <button type="button" data-season="winter" aria-pressed="false"><span class="season-swatch winter" aria-hidden="true"></span><span class="season-name">Winter</span></button>
   </div>
 </div>
-<div id="box"></div><button id="act">Look around (E)</button>
+<div id="box" role="status" aria-live="polite"></div><button id="act">Look around (E)</button>
 
 <!-- Google Street View is an optional interactive layer over the illustrated campus map. -->
 <section id="streetViewLayer" role="dialog" aria-modal="true" aria-label="Google Street View" aria-hidden="true">
@@ -325,7 +340,7 @@ const I18N={
   'guide.label':'Text-only navigation instructions',
   'appearance.region':'Map appearance','appearance.label':'Appearance','appearance.choose':'Choose a season',
   'season.spring':'Spring','season.summer':'Summer','season.autumn':'Autumn','season.winter':'Winter',
-  'act':'Look around (E)',
+  'act':'✦ Fun fact here — press E','fact.badge':'Fun fact','fact.count':'{n} of {total} discovered','fact.close':'Close',
   'end':'<b>You’ve visited every corner of this walk.</b> The light is low and your tea is warm. Keep wandering as long as you like.',
   'route.searchTitle':'Building search','route.title':'Route to {name}','route.arrived':'You have arrived.','route.step':'Step {i} of {n}',
   'route.connectors1':'Verified connector used:','route.connectorsN':'Verified connectors used:','route.connectorNote':'The line is a simplified trace; check posted signs for the exact doorway.',
@@ -387,7 +402,7 @@ const I18N={
   'guide.label':'Directions de navigation en texte seulement',
   'appearance.region':'Apparence de la carte','appearance.label':'Apparence','appearance.choose':'Choisir une saison',
   'season.spring':'Printemps','season.summer':'Été','season.autumn':'Automne','season.winter':'Hiver',
-  'act':'Regarder autour (E)',
+  'act':'✦ Anecdote ici — appuyez sur E','fact.badge':'Le saviez-vous?','fact.count':'{n} sur {total} découverts','fact.close':'Fermer',
   'end':'<b>Vous avez visité tous les coins de cette promenade.</b> La lumière baisse et votre thé est encore chaud. Continuez à flâner aussi longtemps que vous le voulez.',
   'route.searchTitle':'Recherche de pavillon','route.title':'Trajet vers {name}','route.arrived':'Vous êtes arrivée.','route.step':'Étape {i} sur {n}',
   'route.connectors1':'Lien vérifié utilisé :','route.connectorsN':'Liens vérifiés utilisés :','route.connectorNote':'La ligne est un tracé simplifié; suivez la signalisation pour trouver la porte exacte.',
@@ -834,12 +849,13 @@ function interact(){if(!cur)return;visited.add(cur.n);nEl.textContent=visited.si
 // Prépare le message de fin lorsque tous les lieux ont été visités.
  const end=visited.size===TOTAL;
 // Insère le nom et le texte du lieu, affiche la boîte et règle sa durée d’affichage.
- boxPlace=cur;boxEnd=end;renderBox();box.style.display='block';act.style.display='none';boxTimer=end?9:6}
+ boxPlace=cur;boxEnd=end;renderBox();box.classList.remove('open');void box.offsetWidth;box.classList.add('open');act.style.display='none';boxTimer=end?16:12}
+function closeFact(){box.classList.remove('open');boxTimer=0}
 // Relie le clic sur le bouton à la fonction d’interaction.
 act.onclick=interact;
 // The open story box remembers its place so it can be redrawn in the other language.
 let boxPlace=null,boxEnd=false;
-function renderBox(){if(!boxPlace)return;box.innerHTML='<b>'+escapeHTML(tName(boxPlace.n))+'</b><p>'+escapeHTML(tStory(boxPlace))+'</p>'+(boxEnd?'<p>'+t('end')+'</p>':'')}
+function renderBox(){if(!boxPlace)return;const pct=Math.round(visited.size/TOTAL*100);box.innerHTML=`<div class="fact-head"><span class="fact-badge"><span aria-hidden="true">✦</span> ${escapeHTML(t('fact.badge'))}</span><span class="fact-count">${escapeHTML(t('fact.count',{n:visited.size,total:TOTAL}))}</span></div>`+`<h3>${escapeHTML(tName(boxPlace.n))}</h3><p class="fact-story">${escapeHTML(tStory(boxPlace))}</p>`+(boxEnd?`<p class="fact-end">${t('end')}</p>`:'')+`<div class="fact-progress" aria-hidden="true"><span style="width:${pct}%"></span></div><button class="fact-close" type="button" aria-label="${escapeHTML(t('fact.close'))}">×</button>`;box.querySelector('.fact-close').onclick=()=>{closeFact();cv.focus({preventScroll:true})}}
 // Enregistre les touches pressées, déclenche l’interaction avec E et empêche le défilement avec les flèches.
 addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&(e.target.closest('#searchbar')||e.target.closest('#routeInfo')||e.target.matches('input,textarea,select,button,[contenteditable="true"]')))return;const k=e.key.toLowerCase();keys[k]=true;if(k==='escape'&&startSelectionMode){startSelectionMode=false;chooseStartBtn.setAttribute('aria-pressed','false');refreshControlLabels();setStartStatus('start.status.cancelled')}if(k==='e')interact();else if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].includes(k)){target=null;if(routeGoal)cancelRoute()}if(k.startsWith('arrow'))e.preventDefault()});
 // Enregistre le relâchement des touches pour arrêter le déplacement correspondant.
@@ -936,9 +952,10 @@ function update(dt){
  }
  P.walk=moved?P.walk+dt*7:0;cur=nearby();
 // Décompte la durée du texte affiché et masque la boîte lorsque le délai est écoulé.
- if(boxTimer>0){boxTimer-=dt;if(boxTimer<=0)box.style.display='none'}
+ if(cur&&!visited.has(cur.n))interact();
+ if(boxTimer>0){boxTimer-=dt;if(boxTimer<=0)box.classList.remove('open')}
 // N’affiche le bouton d’interaction que lorsqu’un lieu est à portée et que la boîte narrative est fermée.
- act.style.display=(cur&&box.style.display==='none')?'block':'none';
+ act.style.display=(cur&&!box.classList.contains('open'))?'block':'none';
 // Anime les feuilles en mouvement et les replace en haut de l’écran lorsqu’elles sortent du cadre.
  if(currentSeason==='autumn'&&!REDUCED_MOTION)for(const l of leaves){l.y+=l.s*dt;l.x+=Math.sin(l.p+=dt)*20*dt;if(l.y>innerHeight+10){l.y=-10;l.x=rnd()*innerWidth}}
 // Calcule la largeur et la hauteur visibles en unités de la carte.
@@ -1028,7 +1045,8 @@ function chooseSeason(season){if(!SEASON_PALETTES[season])return;currentSeason=s
 function positionAppearanceControl(){
  const control=document.getElementById('appearanceControl');if(!control)return;
  const textOnly=document.body.classList.contains('text-only');
- const panel=textOnly?document.getElementById('textRouteGuide'):document.getElementById('routeInfo');
+ // Only the text-only guide shares the bottom-left corner; the route panel now hangs under the search bar.
+ const panel=textOnly?document.getElementById('textRouteGuide'):null;
  if(panel&&getComputedStyle(panel).display!=='none'&&panel.getClientRects().length){const rect=panel.getBoundingClientRect();control.style.bottom=Math.max(12,innerHeight-rect.top+10)+'px'}
  else control.style.bottom='';
 }
@@ -1067,6 +1085,20 @@ function draw(){
  if(showCoveredLinks){for(const link of COVERED_WALKWAYS){ctx.save();ctx.strokeStyle=link.type==='tunnel'?'#087ca5':link.type==='overpass'?'#d99a00':link.type==='ramp'?'#24724a':'#7b3fa1';ctx.lineWidth=.85;ctx.lineCap='round';ctx.setLineDash(link.type==='tunnel'?[2,1]:link.type==='overpass'?[2.5,.8]:link.type==='ramp'?[.8,.8]:[1.2,.8]);ctx.beginPath();ctx.moveTo(link.points[0][0],link.points[0][1]);for(const p of link.points.slice(1))ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.setLineDash([]);for(const p of [link.points[0],link.points[link.points.length-1]]){ctx.fillStyle='#fff';ctx.strokeStyle=link.type==='tunnel'?'#087ca5':link.type==='overpass'?'#d99a00':link.type==='ramp'?'#24724a':'#7b3fa1';ctx.lineWidth=.45;ctx.beginPath();ctx.arc(p[0],p[1],1.45,0,Math.PI*2);ctx.fill();ctx.stroke()}ctx.restore()}}
  if(routeGoal&&route.length){ctx.save();ctx.strokeStyle='#c8553d';ctx.lineWidth=.55;ctx.lineCap='round';ctx.lineJoin='round';ctx.setLineDash([1.8,1.2]);ctx.beginPath();ctx.moveTo(P.x,P.y);for(let i=routeIndex;i<route.length;i++)ctx.lineTo(route[i].x,route[i].y);ctx.stroke();for(let i=Math.max(1,routeIndex);i<route.length;i++){const a=route[i-1],b=route[i],link=coveredWalkwayAt((a.x+b.x)/2,(a.y+b.y)/2);if(link&&link.type!=='ramp'){ctx.strokeStyle=link.type==='tunnel'?'#087ca5':link.type==='overpass'?'#d99a00':'#7b3fa1';ctx.lineWidth=1.15;ctx.setLineDash(link.type==='tunnel'?[2,1]:link.type==='overpass'?[2.5,.8]:[1.2,.8]);ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}}ctx.restore()}
  if(startMarker){ctx.save();ctx.fillStyle='#fff';ctx.strokeStyle='#178247';ctx.lineWidth=.55;ctx.beginPath();ctx.arc(startMarker.x,startMarker.y,2.1,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.restore()}
+ // Fun-fact markers: a bouncing star over places not yet discovered, a small check over discovered ones.
+ {const u=1/sc,now=performance.now()/1000;
+  for(const spot of [...POI.map(q=>({n:q.n,x:q.x,y:q.y})),{n:BEN.n,x:D.bench[0],y:D.bench[1]}]){
+   if(spot.x<x0-30*u||spot.x>x1+30*u||spot.y<y0-40*u||spot.y>y1+30*u)continue;
+   const done=visited.has(spot.n),bob=REDUCED_MOTION||done?0:Math.sin(now*3+spot.x)*3*u,cx=spot.x,cy=spot.y-(done?14:26)*u+bob,r=(done?10:17)*u;
+   ctx.save();
+   if(!done&&!REDUCED_MOTION){const k=(now*.8+spot.x*.01)%1;ctx.strokeStyle=`rgba(200,85,61,${.55*(1-k)})`;ctx.lineWidth=2.5*u;ctx.beginPath();ctx.arc(cx,cy,r+k*18*u,0,Math.PI*2);ctx.stroke()}
+   ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(spot.x,spot.y,r*.6,r*.22,0,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle=done?'#3d8a4f':'#c8553d';ctx.strokeStyle='#fff';ctx.lineWidth=3*u;
+   ctx.beginPath();ctx.moveTo(cx-r*.45,cy+r*.8);ctx.lineTo(cx,cy+r*1.55);ctx.lineTo(cx+r*.45,cy+r*.8);ctx.closePath();ctx.fill();
+   ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();ctx.stroke();
+   ctx.fillStyle='#fff';ctx.font=`bold ${(done?13:21)*u}px Georgia,serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(done?'✓':'★',cx,cy+.5*u);
+   ctx.restore();
+  }}
 // Prépare la liste des éléments à dessiner, en y ajoutant le personnage.
  const items=[{y:P.y+1,f:girl}];
 // Ajoute à la liste les arbres proches de la vue, avec leur position de profondeur.
@@ -1098,6 +1130,7 @@ function draw(){
  if(showMapLabels)for(const l of D.lab){if(l[1]<x0-60||l[1]>x1+60||l[2]<y0-60||l[2]>y1+60)continue;
 // Applique position, rotation et taille, puis dessine chaque libellé avec un contour clair.
   ctx.save();ctx.translate(l[1],l[2]);ctx.rotate(l[3]);ctx.font='bold '+l[4]*.42+'px Georgia,serif';ctx.lineWidth=l[4]*.1;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.strokeText(l[0],0,0);ctx.fillStyle='#2d2a26';ctx.fillText(l[0],0,0);ctx.restore()}
+
 // Dessine un anneau de repérage autour du joueur lorsqu’un lieu est à proximité.
  if(cur){ctx.strokeStyle='rgba(200,85,61,.95)';ctx.lineWidth=.35;ctx.beginPath();ctx.arc(P.x,P.y-1.5,3,0,7);ctx.stroke()}
 // Dessine un marqueur à l’emplacement cible choisi par clic ou toucher.
@@ -1110,6 +1143,16 @@ function draw(){
 let last=performance.now();
 // Boucle d’animation : limite le pas de temps, met à jour le jeu, le dessine et programme l’image suivante.
 function loop(t){if(streetViewLayer.classList.contains('visible')){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}
+// Attach the route panel under the search bar, lined up with its right edge, on every screen size (including the cylinder).
+const searchbarEl=document.getElementById('searchbar');
+function placeRoutePanel(){
+ const bar=searchbarEl.getBoundingClientRect(),width=Math.min(Math.max(bar.width,Math.min(340,innerWidth-24)),innerWidth-24);
+ const right=Math.min(Math.max(12,innerWidth-bar.right),innerWidth-width-12);
+ const set=(prop,value)=>routeInfo.style.setProperty(prop,value,'important');
+ set('box-sizing','border-box');set('top',Math.round(bar.bottom+8)+'px');set('right',Math.round(right)+'px');set('left','auto');set('bottom','auto');set('transform','none');set('width',Math.round(width)+'px');set('max-width','none');set('max-height',Math.round(Math.max(160,Math.min(innerHeight*.55,innerHeight-bar.bottom-28)))+'px');
+}
+addEventListener('resize',placeRoutePanel);
+placeRoutePanel();
 // ===== Apply the current language to everything on screen =====
 let startStatusKey='start.status.initial',keyStatusKey='';
 function setStartStatus(key){startStatusKey=key;startStatus.textContent=t(key)}
@@ -1150,7 +1193,7 @@ function applyLanguage(){
  document.getElementById('currentSeasonName').textContent=t('season.'+currentSeason);
  document.getElementById('linkLegend').innerHTML=legendHTML();
  refreshControlLabels();startStatus.textContent=t(startStatusKey);renderDatalist();
- if(box.style.display==='block')renderBox();
+ if(box.classList.contains('open'))renderBox();
  if(routeView==='route')renderRouteInfo(routeMessage);else if(routeView==='choices'&&choicesState)renderBuildingChoices(choicesState.query,choicesState.matches);
  if(buildingSuggestions.classList.contains('visible'))renderBuildingSuggestions();
  updateTextRouteGuide();
