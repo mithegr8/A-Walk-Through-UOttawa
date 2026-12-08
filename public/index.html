@@ -236,6 +236,44 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 @media(min-width:3840px) and (min-aspect-ratio:4/1){#streetViewToolbar{top:22px;width:min(1100px,calc(100vw - 48px));padding:14px 18px;gap:12px}#streetViewTitle{font-size:20px}#streetViewCoords{font-size:16px}#streetViewToolbar button,#streetViewToolbar a{min-height:52px;padding:12px 18px;font-size:18px}#streetViewSetupCard{width:min(700px,70vw);padding:30px}#streetViewSetupCard h2{font-size:26px}#streetViewSetupCard p,#streetViewKeyForm label{font-size:18px}#streetViewApiKey{font-size:18px;padding:14px}}
 
 
+
+/* Change 2: welcome card, centred over the map. */
+#welcome{position:fixed;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%);width:min(400px,calc(100vw - 32px));padding:22px 24px 20px;background:var(--card);color:var(--ink);border:2px solid var(--accent);border-radius:20px;box-shadow:0 14px 40px rgba(0,0,0,.3);font-family:Georgia,serif}
+#welcome[hidden]{display:none}
+#welcome h2{margin:0 0 14px;font-size:22px;color:var(--accent)}
+#welcome ul{list-style:none;margin:0 0 18px;padding:0;display:grid;gap:10px;font-size:17px}
+#welcome li{display:flex;align-items:center;gap:12px}
+.welcome-icon{display:grid;place-items:center;flex:none;width:32px;height:32px;border-radius:50%;background:rgba(45,42,38,.08);font-size:17px}
+.welcome-icon.star{background:var(--accent);color:#fff}
+#welcomeStart{width:100%;min-height:46px;border:0;border-radius:23px;background:var(--accent);color:#fff;font:bold 17px Georgia,serif;cursor:pointer}
+/* Change 3: discovery counter under the language button, and its list. */
+#discoveryChip{position:fixed;z-index:10;top:72px;left:16px;display:flex;align-items:center;gap:6px;height:36px;padding:0 13px;border:1px solid rgba(45,42,38,.12);border-radius:18px;background:rgba(255,252,246,.94);color:var(--ink);font:bold 14px Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.14);cursor:pointer}
+#discoveryChip span[aria-hidden]{color:var(--accent)}
+#discoveryChip.bump{animation:chipBump .6s ease}
+@keyframes chipBump{40%{transform:scale(1.18)}}
+#discoveryList{position:fixed;z-index:10;top:116px;left:16px;width:min(290px,calc(100vw - 32px));max-height:60vh;overflow:auto;padding:12px 14px;background:var(--card);color:var(--ink);border-radius:14px;box-shadow:0 6px 22px rgba(0,0,0,.2);font:14px Georgia,serif}
+#discoveryList[hidden]{display:none}
+#discoveryList h2{margin:0 0 8px;font-size:16px;color:var(--accent)}
+#discoveryList ol{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#discoveryList button{display:flex;align-items:center;gap:8px;width:100%;padding:7px 8px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:14px Georgia,serif;text-align:left;cursor:pointer}
+#discoveryList button:hover,#discoveryList button:focus-visible{background:rgba(200,85,61,.1)}
+#discoveryList .mark{flex:none;width:20px;text-align:center;font-weight:bold}
+#discoveryList .found .mark{color:#3d8a4f}
+#discoveryList .todo .mark{color:var(--accent)}
+#discoveryList .todo .name{opacity:.75}
+@media(max-width:520px){#discoveryChip{top:66px;left:12px}#discoveryList{top:108px;left:12px}}
+@media (prefers-reduced-motion:reduce){#discoveryChip.bump{animation:none}}
+@media (min-width:3840px) and (min-aspect-ratio:4/1){
+ body.panorama-display #discoveryChip{top:98px;left:calc(50% - 400px);height:52px;padding:0 20px;font-size:20px;border-radius:26px}
+ body.panorama-display #discoveryList{top:160px;left:calc(50% - 400px);width:380px;font-size:18px}
+ body.panorama-display #discoveryList button{font-size:18px}
+ body.panorama-display #welcome{width:560px;padding:32px 36px 28px}
+ body.panorama-display #welcome h2{font-size:32px}
+ body.panorama-display #welcome ul{font-size:24px;gap:14px}
+ body.panorama-display .welcome-icon{width:44px;height:44px;font-size:22px}
+ body.panorama-display #welcomeStart{min-height:62px;font-size:24px;border-radius:31px}
+}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 </style></head><body>
 <!-- Crée le canevas qui affichera la carte et le personnage. -->
 <canvas id="c" tabindex="0" aria-label="Interactive campus map. Scroll the mouse wheel to zoom at the pointer; the view follows the character while she moves."></canvas>
@@ -245,6 +283,19 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 <div id="hint" class="pill">WASD / arrows or tap to walk · E to interact · Tab to controls</div>
 <!-- Switches every label, direction and story between English and French. -->
 <button id="langToggle" type="button" lang="fr" aria-label="Passer au français" title="Passer au français">FR</button>
+<!-- Change 3: discovery counter; opens a list of the 11 fun-fact places. -->
+<button id="discoveryChip" type="button" aria-expanded="false" aria-controls="discoveryList"><span aria-hidden="true">★</span> <span id="discoveryCount">0 / 11</span></button>
+<div id="discoveryList" hidden><h2 id="discoveryTitle">Fun facts</h2><ol id="discoveryItems"></ol></div>
+<!-- Change 2: welcome card for first-time visitors (every visit on the cylinder). -->
+<div id="welcome" role="dialog" aria-modal="false" aria-labelledby="welcomeTitle" hidden>
+  <h2 id="welcomeTitle">Welcome to uOttawa</h2>
+  <ul>
+    <li><span class="welcome-icon" aria-hidden="true">●</span><span id="welcomeWalk">Click the map to walk</span></li>
+    <li><span class="welcome-icon" aria-hidden="true">⌕</span><span id="welcomeSearch">Search any building or service</span></li>
+    <li><span class="welcome-icon star" aria-hidden="true">★</span><span id="welcomeFacts">Find the 11 stars to discover fun facts</span></li>
+  </ul>
+  <button id="welcomeStart" type="button">Start exploring</button>
+</div>
 <!-- Ajoute la boîte de narration et le bouton pour examiner un lieu. -->
 <div id="searchbar" aria-label="Find a campus destination">
   <input id="buildingSearch" type="search" placeholder="Search a building, service, or abbreviation…" autocomplete="off" aria-label="Building or place name, abbreviation, or alias" aria-controls="buildingSuggestions">
@@ -340,7 +391,7 @@ const I18N={
   'guide.label':'Text-only navigation instructions',
   'appearance.region':'Map appearance','appearance.label':'Appearance','appearance.choose':'Choose a season',
   'season.spring':'Spring','season.summer':'Summer','season.autumn':'Autumn','season.winter':'Winter',
-  'act':'✦ Fun fact here — press E','fact.badge':'Fun fact','fact.count':'{n} of {total} discovered','fact.close':'Close',
+  'act':'✦ Fun fact here — press E','fact.badge':'Fun fact','you.here':'You are here','welcome.title':'Welcome to uOttawa','welcome.walk':'Click the map to walk','welcome.search':'Search any building or service','welcome.facts':'Find the 11 stars to discover fun facts','welcome.start':'Start exploring','discovery.title':'Fun facts','discovery.label':'{n} of {total} fun facts discovered. Show the list','discovery.found':'discovered','discovery.todo':'not found yet','fact.count':'{n} of {total} discovered','fact.close':'Close',
   'end':'<b>You’ve visited every corner of this walk.</b> The light is low and your tea is warm. Keep wandering as long as you like.',
   'route.searchTitle':'Building search','route.title':'Route to {name}','route.arrived':'You have arrived.','route.step':'Step {i} of {n}',
   'route.connectors1':'Verified connector used:','route.connectorsN':'Verified connectors used:','route.connectorNote':'The line is a simplified trace; check posted signs for the exact doorway.',
@@ -402,7 +453,7 @@ const I18N={
   'guide.label':'Directions de navigation en texte seulement',
   'appearance.region':'Apparence de la carte','appearance.label':'Apparence','appearance.choose':'Choisir une saison',
   'season.spring':'Printemps','season.summer':'Été','season.autumn':'Automne','season.winter':'Hiver',
-  'act':'✦ Anecdote ici — appuyez sur E','fact.badge':'Le saviez-vous?','fact.count':'{n} sur {total} découverts','fact.close':'Fermer',
+  'act':'✦ Anecdote ici — appuyez sur E','fact.badge':'Le saviez-vous?','you.here':'Vous êtes ici','welcome.title':'Bienvenue à uOttawa','welcome.walk':'Cliquez sur la carte pour marcher','welcome.search':'Cherchez un pavillon ou un service','welcome.facts':'Trouvez les 11 étoiles pour découvrir des anecdotes','welcome.start':'Commencer','discovery.title':'Anecdotes','discovery.label':'{n} anecdotes découvertes sur {total}. Afficher la liste','discovery.found':'découverte','discovery.todo':'pas encore trouvée','fact.count':'{n} sur {total} découverts','fact.close':'Fermer',
   'end':'<b>Vous avez visité tous les coins de cette promenade.</b> La lumière baisse et votre thé est encore chaud. Continuez à flâner aussi longtemps que vous le voulez.',
   'route.searchTitle':'Recherche de pavillon','route.title':'Trajet vers {name}','route.arrived':'Vous êtes arrivée.','route.step':'Étape {i} sur {n}',
   'route.connectors1':'Lien vérifié utilisé :','route.connectorsN':'Liens vérifiés utilisés :','route.connectorNote':'La ligne est un tracé simplifié; suivez la signalisation pour trouver la porte exacte.',
@@ -790,6 +841,7 @@ function renderBuildingChoices(query,matches){
 
 // Plan to a safe point at a building entrance/label, widening the endpoint only if needed.
 function startRouteToPoint(destination,name){
+ glideInOnce();
  routeGoal={n:name,x:destination.x,y:destination.y,radius:destination.radius||4};
  routeArrived=false;routeUsesIndoorLink=false;routeIndex=0;route=[];routeSteps=[];routeStepEnds=[];routeStallTime=0;routeRetryCount=0;lastRouteProgress={x:P.x,y:P.y};
  const startId=nearestWalkable(P.x,P.y);
@@ -860,7 +912,7 @@ document.getElementById('currentStartBtn').addEventListener('click',setStartAtCu
 document.getElementById('resetStartBtn').addEventListener('click',resetStartToUCU);
 
 // Ignore l’action sans lieu proche ; sinon marque le lieu courant comme visité et actualise le compteur.
-function interact(){if(!cur)return;visited.add(cur.n);nEl.textContent=visited.size;
+function interact(){if(!cur)return;const isNew=!visited.has(cur.n);visited.add(cur.n);nEl.textContent=visited.size;if(isNew&&typeof onDiscovered==='function')onDiscovered();
 // Prépare le message de fin lorsque tous les lieux ont été visités.
  const end=visited.size===TOTAL;
 // Insère le nom et le texte du lieu, affiche la boîte et règle sa durée d’affichage.
@@ -872,7 +924,7 @@ act.onclick=interact;
 let boxPlace=null,boxEnd=false;
 function renderBox(){if(!boxPlace)return;const pct=Math.round(visited.size/TOTAL*100);box.innerHTML=`<div class="fact-head"><span class="fact-badge"><span aria-hidden="true">✦</span> ${escapeHTML(t('fact.badge'))}</span><span class="fact-count">${escapeHTML(t('fact.count',{n:visited.size,total:TOTAL}))}</span></div>`+`<h3>${escapeHTML(tName(boxPlace.n))}</h3><p class="fact-story">${escapeHTML(tStory(boxPlace))}</p>`+(boxEnd?`<p class="fact-end">${t('end')}</p>`:'')+`<div class="fact-progress" aria-hidden="true"><span style="width:${pct}%"></span></div><button class="fact-close" type="button" aria-label="${escapeHTML(t('fact.close'))}">×</button>`;box.querySelector('.fact-close').onclick=()=>{closeFact();cv.focus({preventScroll:true})}}
 // Enregistre les touches pressées, déclenche l’interaction avec E et empêche le défilement avec les flèches.
-addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&(e.target.closest('#searchbar')||e.target.closest('#routeInfo')||e.target.matches('input,textarea,select,button,[contenteditable="true"]')))return;const k=e.key.toLowerCase();keys[k]=true;if(k==='escape'&&startSelectionMode){startSelectionMode=false;chooseStartBtn.setAttribute('aria-pressed','false');refreshControlLabels();setStartStatus('start.status.cancelled')}if(k==='e')interact();else if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].includes(k)){target=null;if(routeGoal)cancelRoute()}if(k.startsWith('arrow'))e.preventDefault()});
+addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&(e.target.closest('#searchbar')||e.target.closest('#routeInfo')||e.target.matches('input,textarea,select,button,[contenteditable="true"]')))return;const k=e.key.toLowerCase();keys[k]=true;if(k==='escape'&&startSelectionMode){startSelectionMode=false;chooseStartBtn.setAttribute('aria-pressed','false');refreshControlLabels();setStartStatus('start.status.cancelled')}if(k==='e')interact();else if(['arrowleft','arrowright','arrowup','arrowdown','a','d','w','s'].includes(k)){glideInOnce();target=null;if(routeGoal)cancelRoute()}if(k.startsWith('arrow'))e.preventDefault()});
 // Enregistre le relâchement des touches pour arrêter le déplacement correspondant.
 addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
 // Initialise l’échelle de rendu et la position de la caméra.
@@ -885,8 +937,8 @@ function panMap(dx,dy){const stepX=Math.min((innerWidth/sc)*.16,Math.max(24,W*.1
 [['panUpBtn',0,-1],['panLeftBtn',-1,0],['panRightBtn',1,0],['panDownBtn',0,1]].forEach(([id,dx,dy])=>document.getElementById(id).addEventListener('click',()=>panMap(dx,dy)));
 function zoomAtPoint(clientX,clientY,multiplier){const r=cv.getBoundingClientRect(),sx=clientX-r.left,sy=clientY-r.top,worldX=cam.x+sx/sc,worldY=cam.y+sy/sc,next=Math.max(.08,Math.min(2.2,zoomFactor*multiplier));if(next===zoomFactor)return;zoomFactor=next;sc=Math.max(6,Math.min(12,innerWidth/100))*zoomFactor;const vw=innerWidth/sc,vh=innerHeight/sc,baseX=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,P.x-vw/2)),baseY=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,P.y-vh/2));cameraOffset.x=(worldX-sx/sc)-baseX;cameraOffset.y=(worldY-sy/sc)-baseY;updateCamera()}
 // Mouse-wheel zoom is anchored at the cursor and only captures scrolling while over the map.
-cv.addEventListener('wheel',e=>{e.preventDefault();const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;zoomAtPoint(e.clientX,e.clientY,Math.exp(-e.deltaY*unit*.0012))},{passive:false});
-document.getElementById('zoomInBtn').addEventListener('click',()=>zoomAtPoint(innerWidth/2,innerHeight/2,1.18)); document.getElementById('zoomOutBtn').addEventListener('click',()=>zoomAtPoint(innerWidth/2,innerHeight/2,1/1.18)); document.getElementById('recenterBtn').addEventListener('click',centerCameraOnPlayer);
+cv.addEventListener('wheel',e=>{e.preventDefault();hasGlidedIn=true;zoomGlide=null;const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;zoomAtPoint(e.clientX,e.clientY,Math.exp(-e.deltaY*unit*.0012))},{passive:false});
+document.getElementById('zoomInBtn').addEventListener('click',()=>{hasGlidedIn=true;zoomGlide=null;}); document.getElementById('zoomInBtn').addEventListener('click',()=>zoomAtPoint(innerWidth/2,innerHeight/2,1.18)); document.getElementById('zoomOutBtn').addEventListener('click',()=>{hasGlidedIn=true;zoomGlide=null;}); document.getElementById('zoomOutBtn').addEventListener('click',()=>zoomAtPoint(innerWidth/2,innerHeight/2,1/1.18)); document.getElementById('recenterBtn').addEventListener('click',centerCameraOnPlayer);
 document.getElementById('largeTextBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('large-text');e.currentTarget.setAttribute('aria-pressed',String(on));refreshControlLabels()});
 document.getElementById('contrastBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('high-contrast');e.currentTarget.setAttribute('aria-pressed',String(on));refreshControlLabels()});
 document.getElementById('textOnlyBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('text-only');e.currentTarget.setAttribute('aria-pressed',String(on));refreshControlLabels();cv.setAttribute('aria-hidden',String(on));updateTextRouteGuide()});
@@ -896,7 +948,18 @@ const leaves=Array.from({length:50},()=>({x:rnd()*1400,y:rnd()*900,s:25+rnd()*35
 // Ajuste la résolution du canevas au pixel ratio de l’écran et fixe une échelle adaptée à la largeur.
 function resize(){const pixels=Math.max(1,innerWidth*innerHeight),pixelScale=Math.min(devicePixelRatio||1,Math.sqrt(40000000/pixels));renderDpr=pixelScale;cv.width=Math.max(1,Math.floor(innerWidth*renderDpr));cv.height=Math.max(1,Math.floor(innerHeight*renderDpr));sc=Math.max(6,Math.min(12,innerWidth/100))*zoomFactor;document.body.classList.toggle("panorama-display",innerWidth/Math.max(1,innerHeight)>=4)}
 // Relance l’ajustement lorsque la fenêtre change de taille et l’effectue au chargement.
-addEventListener('resize',resize);resize();centerCameraOnPlayer();
+addEventListener('resize',resize);resize();
+// ----- First impression: open on a campus overview, then glide in on the first walk or search -----
+// How many map units the overview shows across: fewer on phones so buildings stay readable.
+function overviewZoom(){const base=Math.max(6,Math.min(12,innerWidth/100)),span=innerWidth<600?170:300;return Math.min(1,innerWidth/(span*base),innerHeight/(190*base))}
+let zoomGlide=null,hasGlidedIn=false;
+// Zoom smoothly to a target zoom over about 0.7 s, keeping the character at the same spot on screen.
+function glideZoomTo(target){zoomGlide={from:zoomFactor,to:Math.max(.08,Math.min(2.2,target)),t:0}}
+function stepZoomGlide(dt){if(!zoomGlide)return;zoomGlide.t=Math.min(1,zoomGlide.t+dt/.7);const e=1-Math.pow(1-zoomGlide.t,3),next=zoomGlide.from+(zoomGlide.to-zoomGlide.from)*e;zoomAtPoint((P.x-cam.x)*sc,(P.y-cam.y)*sc,next/zoomFactor);if(zoomGlide.t>=1){zoomGlide=null;centerCameraOnPlayer()}}
+// Called when the visitor first walks or starts a route; later calls do nothing.
+function glideInOnce(){if(hasGlidedIn)return;hasGlidedIn=true;if(!REDUCED_MOTION_ZOOM)glideZoomTo(Math.min(1,overviewZoom()*2));else{zoomFactor=Math.min(1,overviewZoom()*2);resize();centerCameraOnPlayer()}}
+const REDUCED_MOTION_ZOOM=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+zoomFactor=overviewZoom();resize();centerCameraOnPlayer();
 
 // Map-to-GPS affine transform fitted from eight named uOttawa campus anchors.
 // Anchors: Tabaret, Morisset, the south UCU wing, Montpetit, FSS, Desmarais, STEM, and Minto Sports.
@@ -934,7 +997,37 @@ document.getElementById('backToMapBtn').addEventListener('click',closeStreetView
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&streetViewLayer.classList.contains('visible')){event.preventDefault();event.stopImmediatePropagation();closeStreetView()}},true);
 
 // Convertit le clic ou toucher sur le canevas en coordonnées de carte pour définir une destination.
-cv.addEventListener('pointerdown',e=>{const r=cv.getBoundingClientRect(),x=cam.x+(e.clientX-r.left)/sc,y=cam.y+(e.clientY-r.top)/sc;if(streetViewClickMode)openStreetViewAtMapPoint(x,y);else walkToMapPoint(x,y)});
+// Act on a map point: walk there, or open Street View in Street View click mode.
+function actOnScreenPoint(clientX,clientY){const r=cv.getBoundingClientRect(),x=cam.x+(clientX-r.left)/sc,y=cam.y+(clientY-r.top)/sc;if(streetViewClickMode)openStreetViewAtMapPoint(x,y);else walkToMapPoint(x,y)}
+// Mouse: act on press, as before. Touch and pen: act only on a quick tap, so two fingers can pinch without walking.
+// Pinch: fingers apart = zoom in, together = zoom out, centred between the fingers; moving both fingers slides the map.
+const touchPoints=new Map();let tapStart=null,pinch=null;
+cv.addEventListener('pointerdown',e=>{
+ if(e.pointerType==='mouse'){actOnScreenPoint(e.clientX,e.clientY);return}
+ cv.setPointerCapture&&cv.setPointerCapture(e.pointerId);
+ touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(touchPoints.size===1)tapStart={id:e.pointerId,x:e.clientX,y:e.clientY,time:performance.now()};
+ else if(touchPoints.size===2){tapStart=null;const [a,b]=[...touchPoints.values()];pinch={dist:Math.hypot(a.x-b.x,a.y-b.y)||1,midX:(a.x+b.x)/2,midY:(a.y+b.y)/2};hasGlidedIn=true;zoomGlide=null}
+});
+cv.addEventListener('pointermove',e=>{
+ if(!touchPoints.has(e.pointerId))return;
+ touchPoints.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(tapStart&&tapStart.id===e.pointerId&&Math.hypot(e.clientX-tapStart.x,e.clientY-tapStart.y)>12)tapStart=null;
+ if(pinch&&touchPoints.size>=2){
+  const [a,b]=[...touchPoints.values()],dist=Math.hypot(a.x-b.x,a.y-b.y)||1,midX=(a.x+b.x)/2,midY=(a.y+b.y)/2;
+  zoomAtPoint(midX,midY,dist/pinch.dist);
+  cameraOffset.x-=(midX-pinch.midX)/sc;cameraOffset.y-=(midY-pinch.midY)/sc;updateCamera();
+  pinch={dist,midX,midY};
+ }
+});
+function endTouch(e){
+ if(!touchPoints.has(e.pointerId))return;
+ touchPoints.delete(e.pointerId);
+ if(e.type==='pointerup'&&tapStart&&tapStart.id===e.pointerId&&!pinch&&performance.now()-tapStart.time<500)actOnScreenPoint(e.clientX,e.clientY);
+ if(touchPoints.size<2)pinch=null;
+ if(touchPoints.size===0)tapStart=null;
+}
+cv.addEventListener('pointerup',endTouch);cv.addEventListener('pointercancel',endTouch);
 cv.addEventListener('pointermove',e=>{cv.style.cursor=(startSelectionMode||streetViewClickMode)?'crosshair':'default'});
 // Commence la mise à jour de l’état du jeu à chaque image ; dt représente le temps écoulé.
 function update(dt){
@@ -1145,6 +1238,11 @@ function draw(){
 // Applique position, rotation et taille, puis dessine chaque libellé avec un contour clair.
   ctx.save();ctx.translate(l[1],l[2]);ctx.rotate(l[3]);ctx.font='bold '+l[4]*.42+'px Georgia,serif';ctx.lineWidth=l[4]*.1;ctx.strokeStyle='rgba(255,255,255,.8)';ctx.strokeText(l[0],0,0);ctx.fillStyle='#2d2a26';ctx.fillText(l[0],0,0);ctx.restore()}
 
+// "You are here" tag: only when zoomed out far enough that the character is hard to spot.
+ if(sc<7.5){const u=(document.body.classList.contains('panorama-display')?1.9:1)/sc,label=t('you.here');ctx.save();ctx.font=`bold ${13*u}px Georgia,serif`;const w=ctx.measureText(label).width+16*u,h=22*u,bx=P.x-w/2,by=P.y-34*u;
+  ctx.fillStyle='#2b6f8f';ctx.strokeStyle='#fff';ctx.lineWidth=2*u;ctx.beginPath();ctx.roundRect(bx,by,w,h,h/2);ctx.fill();ctx.stroke();
+  ctx.beginPath();ctx.moveTo(P.x-5*u,by+h-.5*u);ctx.lineTo(P.x,by+h+6*u);ctx.lineTo(P.x+5*u,by+h-.5*u);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,P.x,by+h/2+.5*u);ctx.restore()}
 // Dessine un anneau de repérage autour du joueur lorsqu’un lieu est à proximité.
  if(cur){ctx.strokeStyle='rgba(200,85,61,.95)';ctx.lineWidth=.35;ctx.beginPath();ctx.arc(P.x,P.y-1.5,3,0,7);ctx.stroke()}
 // Dessine un marqueur à l’emplacement cible choisi par clic ou toucher.
@@ -1156,14 +1254,14 @@ function draw(){
 // Mémorise l’horodatage de départ pour calculer les durées entre images.
 let last=performance.now();
 // Boucle d’animation : limite le pas de temps, met à jour le jeu, le dessine et programme l’image suivante.
-function loop(t){if(streetViewLayer.classList.contains('visible')){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;update(dt);draw();requestAnimationFrame(loop)}
+function loop(t){if(streetViewLayer.classList.contains('visible')){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;stepZoomGlide(dt);update(dt);draw();requestAnimationFrame(loop)}
 // Attach the route panel under the search bar, lined up with its right edge, on every screen size (including the cylinder).
 const searchbarEl=document.getElementById('searchbar');
 function placeRoutePanel(){
  const bar=searchbarEl.getBoundingClientRect(),width=Math.min(Math.max(bar.width,Math.min(340,innerWidth-24)),innerWidth-24);
  const right=Math.min(Math.max(12,innerWidth-bar.right),innerWidth-width-12);
  const set=(prop,value)=>routeInfo.style.setProperty(prop,value,'important');
- set('box-sizing','border-box');set('top',Math.round(bar.bottom+8)+'px');set('right',Math.round(right)+'px');set('left','auto');set('bottom','auto');set('transform','none');set('width',Math.round(width)+'px');set('max-width','none');set('max-height',Math.round(Math.max(160,Math.min(innerHeight*.55,innerHeight-bar.bottom-28)))+'px');
+ set('box-sizing','border-box');const chip=document.getElementById('discoveryChip'),chipBottom=chip&&innerWidth<=520?chip.getBoundingClientRect().bottom:0;set('top',Math.round(Math.max(bar.bottom,chipBottom)+8)+'px');set('right',Math.round(right)+'px');set('left','auto');set('bottom','auto');set('transform','none');set('width',Math.round(width)+'px');set('max-width','none');set('max-height',Math.round(Math.max(160,Math.min(innerHeight*.55,innerHeight-bar.bottom-28)))+'px');
 }
 addEventListener('resize',placeRoutePanel);
 placeRoutePanel();
@@ -1193,7 +1291,7 @@ const STATIC_TEXT=[
  ['#layerControlsGroup>summary','text','details.title'],['#streetViewModeBtn','title','click.title'],
  ['#accessibilityGroup>summary','text','a11y.title'],['#textRouteGuide','aria-label','guide.label'],
  ['#appearanceControl','aria-label','appearance.region'],['#appearanceLabel','text','appearance.label'],['#seasonOptions','aria-label','appearance.choose'],
- ['#act','text','act'],
+ ['#act','text','act'],['#welcomeTitle','text','welcome.title'],['#welcomeWalk','text','welcome.walk'],['#welcomeSearch','text','welcome.search'],['#welcomeFacts','text','welcome.facts'],['#welcomeStart','text','welcome.start'],
  ['#streetViewLayer','aria-label','sv.dialog'],['#streetViewFrame','title','sv.frame'],['#streetViewTitle','text','sv.title'],['#editStreetViewKey','text','sv.setKey'],['#openStreetViewExternal','text','sv.open'],['#backToMapBtn','text','sv.back'],
  ['#streetViewSetupTitle','text','sv.setupTitle'],['#streetViewSetupIntro','text','sv.setupIntro'],['#streetViewKeyLabel','text','sv.keyLabel'],['#streetViewApiKey','placeholder','sv.keyPlaceholder'],['#saveStreetViewKey','text','sv.save'],['#openStreetViewSetupExternal','text','sv.open'],['#streetViewKeySafety','text','sv.safety']
 ];
@@ -1207,6 +1305,7 @@ function applyLanguage(){
  document.getElementById('currentSeasonName').textContent=t('season.'+currentSeason);
  document.getElementById('linkLegend').innerHTML=legendHTML();
  refreshControlLabels();startStatus.textContent=t(startStatusKey);renderDatalist();
+ if(typeof renderDiscovery==='function')renderDiscovery();
  if(box.classList.contains('open'))renderBox();
  if(routeView==='route')renderRouteInfo(routeMessage);else if(routeView==='choices'&&choicesState)renderBuildingChoices(choicesState.query,choicesState.matches);
  if(buildingSuggestions.classList.contains('visible'))renderBuildingSuggestions();
@@ -1218,6 +1317,34 @@ function applyLanguage(){
 }
 function setLanguage(lang){if(!I18N[lang])return;currentLang=lang;try{localStorage.setItem('uottawa-lang',lang)}catch(_e){}applyLanguage()}
 langToggle.addEventListener('click',()=>setLanguage(currentLang==='fr'?'en':'fr'));
+// ----- Change 2: welcome card -----
+// Shown once per browser; on the cylinder (panorama mode) shown on every visit, because every visitor there is new.
+const welcomeEl=document.getElementById('welcome');
+function closeWelcome(){if(welcomeEl.hidden)return;welcomeEl.hidden=true;try{localStorage.setItem('uottawa-welcome-seen','1')}catch(_e){}}
+(function showWelcome(){let seen=false;try{seen=localStorage.getItem('uottawa-welcome-seen')==='1'}catch(_e){}
+ if(document.body.classList.contains('panorama-display')||!seen){welcomeEl.hidden=false;document.getElementById('welcomeStart').focus({preventScroll:true})}})();
+document.getElementById('welcomeStart').addEventListener('click',()=>{closeWelcome();cv.focus({preventScroll:true})});
+// Any first action also closes it: clicking the map, typing in search, or pressing Escape.
+cv.addEventListener('pointerdown',closeWelcome);buildingSearch.addEventListener('focus',closeWelcome);
+addEventListener('keydown',e=>{if(e.key==='Escape')closeWelcome()});
+
+// ----- Change 3: discovery counter and list -----
+const discoveryChip=document.getElementById('discoveryChip'),discoveryList=document.getElementById('discoveryList');
+const DISCOVERY_PLACES=[...POI,BEN];
+function renderDiscovery(){
+ document.getElementById('discoveryCount').textContent=`${visited.size} / ${TOTAL}`;
+ discoveryChip.setAttribute('aria-label',t('discovery.label',{n:visited.size,total:TOTAL}));
+ document.getElementById('discoveryTitle').textContent=t('discovery.title');
+ document.getElementById('discoveryItems').innerHTML=DISCOVERY_PLACES.map((q,i)=>{const done=visited.has(q.n);return `<li class="${done?'found':'todo'}"><button type="button" data-place="${i}"><span class="mark" aria-hidden="true">${done?'✓':'★'}</span><span class="name">${escapeHTML(tName(q.n))}</span><span class="visually-hidden"> (${escapeHTML(t(done?'discovery.found':'discovery.todo'))})</span></button></li>`}).join('');
+ document.querySelectorAll('#discoveryItems [data-place]').forEach(b=>b.onclick=()=>{const q=DISCOVERY_PLACES[Number(b.dataset.place)],spot=q===BEN?{x:D.bench[0],y:D.bench[1]}:{x:q.x,y:q.y};closeDiscovery();closeWelcome();startRouteToPoint({x:spot.x,y:spot.y,radius:q===BEN?6:10},q.n)});
+}
+function closeDiscovery(){discoveryList.hidden=true;discoveryChip.setAttribute('aria-expanded','false')}
+discoveryChip.addEventListener('click',()=>{const open=discoveryList.hidden;discoveryList.hidden=!open;discoveryChip.setAttribute('aria-expanded',String(open));if(open)renderDiscovery()});
+document.addEventListener('pointerdown',e=>{if(!discoveryList.hidden&&!discoveryList.contains(e.target)&&e.target!==discoveryChip&&!discoveryChip.contains(e.target))closeDiscovery()});
+// Called by interact() whenever a new place is discovered: update the number and give the chip a little bump.
+function onDiscovered(){renderDiscovery();discoveryChip.classList.remove('bump');void discoveryChip.offsetWidth;discoveryChip.classList.add('bump')}
+renderDiscovery();
+
 applyLanguage();
 // Démarre la boucle d’animation dès que le navigateur est prêt à dessiner.
 requestAnimationFrame(loop);
