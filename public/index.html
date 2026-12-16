@@ -20,10 +20,6 @@ html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;overflow:hidden;position:relative}
 /* Fait remplir l’écran au canevas et réserve ses interactions tactiles au jeu. */
 canvas{display:block;width:100%;height:100%;touch-action:none}canvas:focus-visible{outline:3px solid var(--accent);outline-offset:-3px}
-/* Donne aux éléments d’interface la forme de pastilles positionnées en haut de l’écran. */
-.pill{position:absolute;top:calc(env(safe-area-inset-top,0px) + 10px);background:var(--card);padding:6px 12px;border-radius:20px;font-size:14px}
-/* Place le compteur à gauche et l’aide de commande à droite. */
-#hud{left:12px}#hint{right:12px;font-size:13px;opacity:.85}
 /* Style la boîte de texte contextuelle, centrée en bas et masquée au départ. */
 #box{box-sizing:border-box;position:absolute;z-index:9;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 16px);width:min(560px,92vw);background:var(--card);border-radius:18px;border:2px solid var(--accent);border-top-width:6px;padding:16px 46px 16px 18px;box-shadow:0 10px 34px rgba(0,0,0,.32);display:none}
 #box.open{display:block;animation:factIn .45s cubic-bezier(.2,.9,.3,1.25)}
@@ -75,7 +71,7 @@ canvas{display:block;width:100%;height:100%;touch-action:none}canvas:focus-visib
 #routeInfo .route-choice:hover,#routeInfo .route-choice:focus{outline:2px solid var(--accent);background:var(--card)}
 
 
-#accessibleToolbar{position:absolute;z-index:3;top:calc(env(safe-area-inset-top,0px) + 137px);left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+
 #startControls,#viewControls{display:flex;gap:5px;flex-wrap:wrap;align-items:center;background:var(--card);padding:5px;border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
 .ui-button{background:var(--card);color:var(--ink);border:1px solid rgba(45,42,38,.3);border-radius:18px;padding:7px 10px;font:13px Georgia,serif;cursor:pointer;white-space:nowrap}
 .ui-button[aria-pressed="true"]{background:var(--accent);color:#fff}
@@ -93,14 +89,14 @@ body.high-contrast{--bg:#fff;--ink:#111;--card:#fff;--accent:#8d1c00}
 body.high-contrast .pill,body.high-contrast #routeInfo,body.high-contrast #textRouteGuide,body.high-contrast #startControls,body.high-contrast #viewControls{border:2px solid #111;box-shadow:0 0 0 2px #ffdf00}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #174fbd;outline-offset:2px}
 #linkLegend{position:absolute;z-index:2;right:12px;bottom:52px;max-width:min(300px,62vw);max-height:48vh;overflow:auto;background:var(--card);color:var(--ink);border-radius:10px;padding:7px 9px;font:12px/1.35 Georgia,serif;box-shadow:0 2px 10px rgba(0,0,0,.15)}#linkLegend summary{cursor:pointer;font-weight:bold}#linkLegend details p{margin:5px 0}#linkLegend a{color:#174fbd}#linkLegend ul{padding-left:18px;margin:6px 0}
-@media(max-width:520px){#searchbar{top:calc(env(safe-area-inset-top,0px) + 48px)}#accessibleToolbar{top:calc(env(safe-area-inset-top,0px) + 130px);left:8px;right:8px;gap:4px}.ui-button{padding:6px 8px;font-size:12px}#routeInfo,#textRouteGuide{top:calc(env(safe-area-inset-top,0px) + 190px)}#routeInfo{max-height:30vh}#textRouteGuide{max-height:36vh}#linkLegend{bottom:48px}}
+@media(max-width:520px){#searchbar{top:calc(env(safe-area-inset-top,0px) + 48px)}.ui-button{padding:6px 8px;font-size:12px}#routeInfo,#textRouteGuide{top:calc(env(safe-area-inset-top,0px) + 190px)}#routeInfo{max-height:30vh}#textRouteGuide{max-height:36vh}#linkLegend{bottom:48px}}
 
 /* Keep start-point actions tucked away until requested. */
 #startControls{position:relative;display:block;padding:0;background:var(--card);border-radius:14px;box-shadow:0 2px 10px rgba(0,0,0,.14)}
 #startControls>summary{list-style:none;cursor:pointer;padding:9px 12px;font:13px Georgia,serif;white-space:nowrap}
 #startControls>summary::-webkit-details-marker{display:none}
 #startControls>summary::after{content:" ▾";opacity:.7} #startControls[open]>summary::after{content:" ▴"}
-#accessibleToolbar>#startStatus{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-radius:10px;background:var(--card)}
+
 .start-menu{position:absolute;z-index:8;top:calc(100% + 6px);left:0;display:flex;flex-wrap:wrap;gap:6px;min-width:205px;max-width:min(330px,85vw);padding:9px;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 3px 14px rgba(0,0,0,.2)}
 .start-menu #startStatus{flex-basis:100%;font-size:12px;padding:4px 2px}
 /* Touch-sized arrows pan only the camera, not the walking character. */
@@ -110,10 +106,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 #panCenter{grid-area:center;display:grid;place-items:center;font:700 9px Georgia,serif;opacity:.65;pointer-events:none}
 #panUpBtn{grid-area:up} #panLeftBtn{grid-area:left} #panRightBtn{grid-area:right} #panDownBtn{grid-area:down}
 body.text-only #mapPanControls{display:none}
-@media(max-width:600px){#mapPanControls{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}#mapPanControls button{min-width:40px;min-height:40px}#accessibleToolbar{gap:4px}}
+@media(max-width:600px){#mapPanControls{grid-template-columns:repeat(3,42px);grid-template-rows:repeat(3,42px)}#mapPanControls button{min-width:40px;min-height:40px}}
 /* Center the HUD and enlarge its controls on ultra-wide cylindrical installations. */
 body.panorama-display #startStatus{font-size:18px}
-body.panorama-display #accessibleToolbar{left:50%;right:auto;transform:translateX(-50%);width:max-content;max-width:96vw;justify-content:center}
+
 body.panorama-display #routeInfo{left:50%;right:auto;transform:translateX(-50%);max-width:min(1000px,84vw)}
 body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw);transform:translateX(-50%)}
 @media(min-width:3840px) and (min-aspect-ratio:4/1){body.panorama-display .ui-button{font-size:18px;padding:12px 16px}#startControls>summary{font-size:18px;padding:12px 16px}#mapPanControls{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px)}#mapPanControls button{min-width:60px;min-height:60px;font-size:30px}}
@@ -121,11 +117,10 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 
 
 /* Preserve room for the touch pan pad on narrow screens and remove the desktop-only hint. */
-@media(max-width:600px){#hint{display:none}#linkLegend{right:12px;bottom:12px;max-width:calc(100vw - 190px);max-height:30vh;font-size:10px;line-height:1.3}}
+@media(max-width:600px){#linkLegend{right:12px;bottom:12px;max-width:calc(100vw - 190px);max-height:30vh;font-size:10px;line-height:1.3}}
 
 
 /* v9 minimal map-first interface: keep search visible; tuck optional controls away. */
-#hud,#hint{display:none!important}
 #searchbar{top:16px;left:50%;transform:translateX(-50%);width:min(480px,calc(100vw - 112px));gap:6px}
 #buildingSearch{height:44px;padding:10px 16px}
 #searchBtn{min-height:44px;padding:8px 15px}
@@ -134,9 +129,8 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 #toolsPanel>summary::-webkit-details-marker{display:none}
 #toolsPanel>summary:focus-visible{outline:3px solid #257b93;outline-offset:3px}
 #toolsPanel .tools-content{position:absolute;top:calc(100% + 8px);right:0;width:min(420px,calc(100vw - 24px));max-height:min(78vh,760px);overflow:auto;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--card);color:var(--ink);border:1px solid rgba(45,42,38,.12);border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
-#toolsPanel .tools-heading{font:14px Georgia,serif;opacity:.72}
 #toolsPanel #buildingCategory{position:static;display:block;width:100%;min-height:42px;margin:0;padding:9px 12px;border:1px solid rgba(45,42,38,.2);border-radius:12px;background:#fffdf8;color:var(--ink);font:14px Georgia,serif}
-#toolsPanel #accessibleToolbar,#toolsPanel #viewControls{position:static;inset:auto;left:auto;right:auto;top:auto;transform:none;width:auto;max-width:none;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:7px;padding:0;background:transparent;box-shadow:none}
+#toolsPanel #viewControls{position:static;inset:auto;left:auto;right:auto;top:auto;transform:none;width:auto;max-width:none;display:flex;flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:7px;padding:0;background:transparent;box-shadow:none}
 #toolsPanel #startStatus{max-width:180px}
 #toolsPanel #mapPanControls{position:static;left:auto;right:auto;top:auto;bottom:auto;align-self:center;margin:2px auto;box-shadow:none}
 #toolsPanel #linkLegend{position:static;right:auto;bottom:auto;width:auto;max-width:none;max-height:24vh;overflow:auto;box-shadow:none;border:1px solid rgba(45,42,38,.1)}
@@ -287,10 +281,6 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
 </style></head><body>
 <!-- Crée le canevas qui affichera la carte et le personnage. -->
 <canvas id="c" tabindex="0" aria-label="Interactive campus map. Scroll the mouse wheel to zoom at the pointer; the view follows the character while she moves."></canvas>
-<!-- Affiche le compteur de lieux visités et réserve les champs numériques. -->
-<div id="hud" class="pill"><span id="hudLabel">Moments</span>: <span id="n">0</span>/<span id="tot"></span></div>
-<!-- Affiche les commandes de déplacement au joueur. -->
-<div id="hint" class="pill">WASD / arrows or tap to walk · E to interact · Tab to controls</div>
 <!-- Switches every label, direction and story between English and French. -->
 <button id="langToggle" type="button" lang="fr" aria-label="Passer au français" title="Passer au français">FR</button>
 <!-- Change 3: discovery counter; opens a list of the 11 fun-fact places. -->
@@ -348,7 +338,6 @@ body.panorama-display #textRouteGuide{left:50%;right:auto;width:min(1200px,86vw)
   <iframe id="streetViewFrame" title="Google Maps Street View panorama" allowfullscreen loading="eager" referrerpolicy="strict-origin-when-cross-origin" hidden></iframe>
   <div id="streetViewToolbar">
     <div class="street-heading"><strong id="streetViewTitle">Street View</strong><span id="streetViewCoords">Choose a point on the campus map.</span></div>
-    <button id="editStreetViewKey" type="button">Set API key</button>
     <a id="openStreetViewExternal" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Open in Google Maps</a>
     <button id="pickSpotBtn" type="button">Pick another spot</button>
     <button id="backToMapBtn" type="button">Back to Map</button>
@@ -378,10 +367,8 @@ const D={"W":1198,"H":775,"S":[{"t":"l","c":"#e2e2de","s":[[747.7,390.6,749.1,38
 const I18N={
  en:{
   'doc.title':'A Walk Through uOttawa',
-  'lang.button':'FR','lang.buttonLabel':'Passer au français','lang.code':'en',
+  'lang.button':'FR','lang.buttonLabel':'Passer au français',
   'canvas.label':'Interactive campus map. Scroll the mouse wheel to zoom at the pointer; the view follows the character while she moves.',
-  'hud.label':'Moments',
-  'hint':'WASD / arrows or tap to walk · E to interact · Tab to controls',
   'search.region':'Find a campus destination',
   'search.placeholder':'Search a building, service, or abbreviation…',
   'search.inputLabel':'Building or place name, abbreviation, or alias',
@@ -398,7 +385,6 @@ const I18N={
   'view.title':'Map view','view.label':'Map view controls','view.zoomOut':'Zoom out','view.zoomIn':'Zoom in','view.recenter':'Recenter',
   'pan.label':'Pan the map','pan.up':'Pan map up','pan.left':'Pan map left','pan.right':'Pan map right','pan.down':'Pan map down','pan.center':'MAP',
   'details.title':'Map details','labels.on':'Names: on','labels.off':'Names: off','links.on':'Links: on','links.off':'Links: off',
-  'click.title':'Choose what a map click does','click.walk':'Click mode: Walk','click.street':'Click mode: Street View',
   'legend.html':'Verified link styles: blue tunnel · gold overpass · purple indoor corridor. Door positions are simplified on this game map.<details><summary>Link levels and official sources</summary><p>Morisset–Pérez: Level 3, corridor 323. {a:mrt|Morisset source}.</p><p>CRX–Lamoureux: corridors 101F / C100A; other connected floors are listed in the university pages. {a:crx|CRX} · {a:lmx|Lamoureux}.</p><p>Hamelin–Simard: Level 2, corridor 256. {a:hamelin|Hamelin} · {a:simard|Simard}.</p><p>Marion–STEM: corridor 0013, Marion level 00 to STEM level 0. {a:stem|STEM source}.</p><p>CBY–SITE: north overpass; the official pages differ on corridor number (1053 vs 153). {a:cby|CBY source} · {a:site|SITE source}.</p><p>Campus map and indoor links map: {a:maps|uOttawa maps}.</p><p>These source pages confirm the links but do not give door coordinates for this simplified game map. The displayed entry points are approximate; follow posted campus signs for exact entrances.</p></details>',
   'a11y.title':'Accessibility','a11y.large':'Larger text','a11y.normal':'Normal text','a11y.contrast':'High contrast','a11y.standard':'Standard contrast','a11y.textOnly':'Text directions','a11y.showMap':'Show map',
   'guide.label':'Text-only navigation instructions',
@@ -431,7 +417,7 @@ const I18N={
   'guide.none':'No active route. Search for a building or service, or choose a starting point on the map. Use arrow keys or WASD to move and E to interact.',
   'sv.dialog':'Google Street View','sv.frame':'Google Maps Street View panorama','sv.title':'360° view','sv.coordsEmpty':'Choose a point on the campus map.',
   'sv.coords':'Approx. {lat}, {lng} · nearest available panorama',
-  'sv.setKey':'Set API key','sv.open':'Open in Google Maps','sv.back':'Back to Map',
+  'sv.open':'Open in Google Maps','sv.back':'Back to Map',
   'sv.setupTitle':'Enable in-game Street View',
   'sv.setupIntro':'The embedded panorama uses Google’s Maps Embed API. Enter your own API key to load it here, or open this same location in Google Maps without a key.',
   'sv.keyLabel':'Google Maps Embed API key','sv.keyPlaceholder':'Paste your key','sv.save':'Save key and load view',
@@ -440,10 +426,8 @@ const I18N={
  },
  fr:{
   'doc.title':'Une promenade à uOttawa',
-  'lang.button':'EN','lang.buttonLabel':'Switch to English','lang.code':'fr',
+  'lang.button':'EN','lang.buttonLabel':'Switch to English',
   'canvas.label':'Carte interactive du campus. Utilisez la molette pour zoomer à l’endroit du pointeur; la vue suit le personnage pendant qu’elle se déplace.',
-  'hud.label':'Moments',
-  'hint':'WASD / flèches ou toucher pour marcher · E pour interagir · Tab pour les commandes',
   'search.region':'Trouver une destination sur le campus',
   'search.placeholder':'Chercher un pavillon, un service ou un sigle…',
   'search.inputLabel':'Nom, sigle ou autre nom d’un pavillon ou d’un lieu',
@@ -460,7 +444,6 @@ const I18N={
   'view.title':'Vue de la carte','view.label':'Commandes de la vue','view.zoomOut':'Dézoomer','view.zoomIn':'Zoomer','view.recenter':'Recentrer',
   'pan.label':'Déplacer la carte','pan.up':'Déplacer la carte vers le haut','pan.left':'Déplacer la carte vers la gauche','pan.right':'Déplacer la carte vers la droite','pan.down':'Déplacer la carte vers le bas','pan.center':'CARTE',
   'details.title':'Détails de la carte','labels.on':'Noms : oui','labels.off':'Noms : non','links.on':'Liens : oui','links.off':'Liens : non',
-  'click.title':'Choisir l’effet d’un clic sur la carte','click.walk':'Clic : marcher','click.street':'Clic : Street View',
   'legend.html':'Styles des liens vérifiés : bleu tunnel · or passerelle · violet corridor intérieur. L’emplacement des portes est simplifié sur cette carte.<details><summary>Niveaux des liens et sources officielles</summary><p>Morisset–Pérez : niveau 3, corridor 323. {a:mrt|Source Morisset}.</p><p>CRX–Lamoureux : corridors 101F / C100A; les autres étages reliés figurent sur les pages de l’Université. {a:crx|CRX} · {a:lmx|Lamoureux}.</p><p>Hamelin–Simard : niveau 2, corridor 256. {a:hamelin|Hamelin} · {a:simard|Simard}.</p><p>Marion–STIM : corridor 0013, du niveau 00 de Marion au niveau 0 de STIM. {a:stem|Source STIM}.</p><p>CBY–SITE : passerelle nord; les pages officielles donnent des numéros de corridor différents (1053 ou 153). {a:cby|Source CBY} · {a:site|Source SITE}.</p><p>Carte du campus et des liens intérieurs : {a:maps|cartes d’uOttawa}.</p><p>Ces pages confirment les liens, mais ne donnent pas la position des portes sur cette carte simplifiée. Les points d’entrée affichés sont approximatifs; suivez la signalisation du campus pour les entrées exactes.</p></details>',
   'a11y.title':'Accessibilité','a11y.large':'Texte plus grand','a11y.normal':'Texte normal','a11y.contrast':'Contraste élevé','a11y.standard':'Contraste normal','a11y.textOnly':'Directions en texte','a11y.showMap':'Afficher la carte',
   'guide.label':'Directions de navigation en texte seulement',
@@ -493,7 +476,7 @@ const I18N={
   'guide.none':'Aucun trajet en cours. Cherchez un pavillon ou un service, ou choisissez un point de départ sur la carte. Utilisez les flèches ou WASD pour marcher et E pour interagir.',
   'sv.dialog':'Google Street View','sv.frame':'Panorama Google Maps Street View','sv.title':'Vue 360°','sv.coordsEmpty':'Choisissez un point sur la carte du campus.',
   'sv.coords':'Env. {lat}, {lng} · panorama disponible le plus proche',
-  'sv.setKey':'Entrer la clé API','sv.open':'Ouvrir dans Google Maps','sv.back':'Retour à la carte',
+  'sv.open':'Ouvrir dans Google Maps','sv.back':'Retour à la carte',
   'sv.setupTitle':'Activer Street View dans le jeu',
   'sv.setupIntro':'Le panorama intégré utilise l’API Maps Embed de Google. Entrez votre propre clé API pour l’afficher ici, ou ouvrez le même endroit dans Google Maps sans clé.',
   'sv.keyLabel':'Clé de l’API Google Maps Embed','sv.keyPlaceholder':'Collez votre clé','sv.save':'Enregistrer la clé et afficher',
@@ -581,7 +564,6 @@ const COVERED_WALKWAYS=[
 ];
 function distanceToWalkwaySegment(x,y,a,b){const dx=b[0]-a[0],dy=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1)));return Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)}
 function coveredWalkwayAt(x,y){for(const link of COVERED_WALKWAYS)for(let i=1;i<link.points.length;i++)if(distanceToWalkwaySegment(x,y,link.points[i-1],link.points[i])<=link.width)return link;return null}
-function onUcuMorissetInterior(x,y){const link=COVERED_WALKWAYS[0],a=link.points[0],b=link.points[1],dx=b[0]-a[0],dy=b[1]-a[1],t=((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1);return t>.12&&t<.9&&distanceToWalkwaySegment(x,y,a,b)<=link.width}
 // Mapped roads and these verified links pass under building footprints; all other building space stays solid.
 function blocked(x,y){if(x<R||y<R||x>W-R||y>H-R)return true;const onCoveredLink=!!coveredWalkwayAt(x,y),onMappedRoadUnderBuilding=maskHas(x,y,0)&&maskHas(x,y,1);for(const q of Q){const px=x+q[0],py=y+q[1];if(maskHas(px,py,2))return true;if(!onCoveredLink&&!onMappedRoadUnderBuilding&&maskHas(px,py,0)&&!maskHas(px,py,1))return true}return false}
 // Vérifie qu’une position et plusieurs points proches sont tous libres avant d’y placer un objet.
@@ -612,12 +594,12 @@ const P={x:D.start[0],y:D.start[1],dir:1,walk:0};
 // Prépare l’état des touches, les lieux visités, la destination au clic et le lieu courant.
 const keys={},visited=new Set();let target=null,cur=null,boxTimer=0;
 // Récupère les éléments HTML qui seront mis à jour pendant la partie.
-const box=document.getElementById('box'),act=document.getElementById('act'),nEl=document.getElementById('n');
+const box=document.getElementById('box'),act=document.getElementById('act');
 // Cache the search field, suggestions list, route panel, and route buttons.
 const buildingSearch=document.getElementById('buildingSearch'),buildingList=document.getElementById('buildingList'),buildingSuggestions=document.getElementById('buildingSuggestions'),searchBtn=document.getElementById('searchBtn'),routeInfo=document.getElementById('routeInfo'),buildingCategory=document.getElementById('buildingCategory'),textRouteGuide=document.getElementById('textRouteGuide'),startStatus=document.getElementById('startStatus'),chooseStartBtn=document.getElementById('chooseStartBtn');
 let startSelectionMode=false,startMarker=null,showCoveredLinks=false,showMapLabels=true,searchResultCache=[];
 // Calcule le nombre total de lieux à découvrir et l’affiche dans le compteur.
-const TOTAL=POI.length+1;document.getElementById('tot').textContent=TOTAL;
+const TOTAL=POI.length+1;
 // Trouve le lieu le plus proche à portée, en donnant priorité au banc du canal lorsqu’on est près de lui.
 // Several landmarks (Morisset, UCU, Montpetit, Lamoureux, Vanier, Social Sciences) share one connected outline on the map.
 // A place triggers when the character is within 8 units of its outline; on a shared outline it must also be the
@@ -925,7 +907,7 @@ document.getElementById('currentStartBtn').addEventListener('click',setStartAtCu
 document.getElementById('resetStartBtn').addEventListener('click',resetStartToUCU);
 
 // Ignore l’action sans lieu proche ; sinon marque le lieu courant comme visité et actualise le compteur.
-function interact(){if(!cur)return;const isNew=!visited.has(cur.n);visited.add(cur.n);nEl.textContent=visited.size;if(isNew&&typeof onDiscovered==='function')onDiscovered();
+function interact(){if(!cur)return;const isNew=!visited.has(cur.n);visited.add(cur.n);if(isNew&&typeof onDiscovered==='function')onDiscovered();
 // Prépare le message de fin lorsque tous les lieux ont été visités.
  const end=visited.size===TOTAL;
 // Insère le nom et le texte du lieu, affiche la boîte et règle sa durée d’affichage.
@@ -951,7 +933,7 @@ function panMap(dx,dy){const stepX=Math.min((innerWidth/sc)*.16,Math.max(24,W*.1
 function zoomAtPoint(clientX,clientY,multiplier){const r=cv.getBoundingClientRect(),sx=clientX-r.left,sy=clientY-r.top,worldX=cam.x+sx/sc,worldY=cam.y+sy/sc,next=Math.max(.08,Math.min(2.2,zoomFactor*multiplier));if(next===zoomFactor)return;zoomFactor=next;sc=Math.max(6,Math.min(12,innerWidth/100))*zoomFactor;const vw=innerWidth/sc,vh=innerHeight/sc,baseX=vw>=W?(W-vw)/2:Math.max(0,Math.min(W-vw,P.x-vw/2)),baseY=vh>=H?(H-vh)/2:Math.max(0,Math.min(H-vh,P.y-vh/2));cameraOffset.x=(worldX-sx/sc)-baseX;cameraOffset.y=(worldY-sy/sc)-baseY;updateCamera()}
 // Mouse-wheel zoom is anchored at the cursor and only captures scrolling while over the map.
 cv.addEventListener('wheel',e=>{e.preventDefault();hasGlidedIn=true;zoomGlide=null;const unit=e.deltaMode===1?16:e.deltaMode===2?innerHeight:1;zoomAtPoint(e.clientX,e.clientY,Math.exp(-e.deltaY*unit*.0012))},{passive:false});
-document.getElementById('zoomInBtn').addEventListener('click',()=>{hasGlidedIn=true;zoomGlide=null;}); document.getElementById('zoomInBtn').addEventListener('click',()=>zoomAtPoint(innerWidth/2,innerHeight/2,1.18)); document.getElementById('zoomOutBtn').addEventListener('click',()=>{hasGlidedIn=true;zoomGlide=null;}); document.getElementById('zoomOutBtn').addEventListener('click',()=>zoomAtPoint(innerWidth/2,innerHeight/2,1/1.18)); document.getElementById('recenterBtn').addEventListener('click',centerCameraOnPlayer);
+document.getElementById('zoomInBtn').addEventListener('click',()=>{hasGlidedIn=true;zoomGlide=null;zoomAtPoint(innerWidth/2,innerHeight/2,1.18)}); document.getElementById('zoomOutBtn').addEventListener('click',()=>{hasGlidedIn=true;zoomGlide=null;zoomAtPoint(innerWidth/2,innerHeight/2,1/1.18)}); document.getElementById('recenterBtn').addEventListener('click',centerCameraOnPlayer);
 document.getElementById('largeTextBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('large-text');e.currentTarget.setAttribute('aria-pressed',String(on));refreshControlLabels()});
 document.getElementById('contrastBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('high-contrast');e.currentTarget.setAttribute('aria-pressed',String(on));refreshControlLabels()});
 document.getElementById('textOnlyBtn').addEventListener('click',e=>{const on=document.body.classList.toggle('text-only');e.currentTarget.setAttribute('aria-pressed',String(on));refreshControlLabels();cv.setAttribute('aria-hidden',String(on));updateTextRouteGuide()});
@@ -987,7 +969,7 @@ let streetViewClickMode=false,streetViewTarget=null,streetViewApiKey='';
 try{streetViewApiKey=(localStorage.getItem('uottawa-streetview-embed-key')||'').trim()}catch(_e){}
 // Ask the hosting server whether it holds the Street View key. When it does, the page never needs a typed key on any device.
 let streetViewServerReady=false;
-const streetViewServerCheck=(location.protocol==='http:'||location.protocol==='https:')?fetch('/api/streetview/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(info=>{streetViewServerReady=!!(info&&info.enabled);if(streetViewServerReady){const b=document.getElementById('editStreetViewKey');if(b)b.hidden=true}}).catch(()=>{}):Promise.resolve();
+const streetViewServerCheck=(location.protocol==='http:'||location.protocol==='https:')?fetch('/api/streetview/status',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(info=>{streetViewServerReady=!!(info&&info.enabled);}).catch(()=>{}):Promise.resolve();
 const streetViewLayer=document.getElementById('streetViewLayer'),streetViewFrame=document.getElementById('streetViewFrame'),streetViewKeyInput=document.getElementById('streetViewApiKey'),streetViewKeyStatus=document.getElementById('streetViewKeyStatus'),streetViewExternal=document.getElementById('openStreetViewExternal'),streetViewSetupExternal=document.getElementById('openStreetViewSetupExternal');
 function streetViewLink(point){return 'https://www.google.com/maps/@?api=1&map_action=pano&viewpoint='+encodeURIComponent(point.lat.toFixed(6)+','+point.lng.toFixed(6))}
 function updateStreetViewLinks(){if(!streetViewTarget)return;const url=streetViewLink(streetViewTarget);streetViewExternal.href=url;streetViewSetupExternal.href=url;document.getElementById('streetViewCoords').textContent=t('sv.coords',{lat:streetViewTarget.lat.toFixed(6),lng:streetViewTarget.lng.toFixed(6)})}
@@ -1016,7 +998,6 @@ function moveCharacterTo(x,y){
   centerCameraOnPlayer();
 }
 function closeStreetView(){if(streetViewMapPoint){const p=streetViewMapPoint;streetViewMapPoint=null;if(Math.hypot(p.x-P.x,p.y-P.y)>1)moveCharacterTo(p.x,p.y)}streetViewLayer.classList.remove('visible','setup-open');streetViewLayer.setAttribute('aria-hidden','true');streetViewFrame.src='about:blank';streetViewFrame.hidden=true;streetViewTarget=null;cv.focus({preventScroll:true})}
-document.getElementById('editStreetViewKey').addEventListener('click',()=>{streetViewLayer.classList.add('setup-open');streetViewKeyInput.value=streetViewApiKey;streetViewKeyInput.focus()});
 document.getElementById('streetViewKeyForm').addEventListener('submit',event=>{event.preventDefault();const key=streetViewKeyInput.value.trim();if(key.length<10){setKeyStatus('sv.invalid');streetViewKeyInput.focus();return}streetViewApiKey=key;try{localStorage.setItem('uottawa-streetview-embed-key',key);setKeyStatus('sv.saved')}catch(_e){setKeyStatus('sv.sessionOnly')}loadStreetViewEmbed()});
 document.getElementById('backToMapBtn').addEventListener('click',closeStreetView);
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&streetViewLayer.classList.contains('visible')){event.preventDefault();event.stopImmediatePropagation();closeStreetView()}},true);
@@ -1306,7 +1287,7 @@ function refreshControlLabels(){
 }
 // [selector, what to set, translation key]
 const STATIC_TEXT=[
- ['#c','aria-label','canvas.label'],['#hudLabel','text','hud.label'],['#hint','text','hint'],
+ ['#c','aria-label','canvas.label'],
  ['#searchbar','aria-label','search.region'],['#buildingSearch','placeholder','search.placeholder'],['#buildingSearch','aria-label','search.inputLabel'],['#searchBtn','text','search.button'],['#buildingSuggestions','aria-label','search.suggestions'],
  ['#toolsPanel>summary','aria-label','tools.more'],['#toolsPanel>summary','title','tools.more'],
  ['#browseGroup>summary','text','browse.title'],['#buildingCategory','aria-label','browse.label'],
@@ -1317,7 +1298,7 @@ const STATIC_TEXT=[
  ['#accessibilityGroup>summary','text','a11y.title'],['#textRouteGuide','aria-label','guide.label'],
  ['#appearanceControl','aria-label','appearance.region'],['#appearanceLabel','text','appearance.label'],['#seasonOptions','aria-label','appearance.choose'],
  ['#act','text','act'],['#welcomeTitle','text','welcome.title'],['#welcomeWalk','text','welcome.walk'],['#welcomeSearch','text','welcome.search'],['#welcomeFacts','text','welcome.facts'],['#welcomeStart','text','welcome.start'],
- ['#streetViewLayer','aria-label','sv.dialog'],['#streetViewFrame','title','sv.frame'],['#streetViewTitle','text','sv.title'],['#editStreetViewKey','text','sv.setKey'],['#openStreetViewExternal','text','sv.open'],['#backToMapBtn','text','sv.back'],
+ ['#streetViewLayer','aria-label','sv.dialog'],['#streetViewFrame','title','sv.frame'],['#streetViewTitle','text','sv.title'],['#openStreetViewExternal','text','sv.open'],['#backToMapBtn','text','sv.back'],
  ['#streetViewSetupTitle','text','sv.setupTitle'],['#streetViewSetupIntro','text','sv.setupIntro'],['#streetViewKeyLabel','text','sv.keyLabel'],['#streetViewApiKey','placeholder','sv.keyPlaceholder'],['#saveStreetViewKey','text','sv.save'],['#openStreetViewSetupExternal','text','sv.open'],['#streetViewKeySafety','text','sv.safety']
 ];
 function legendHTML(){return escapeHTML(t('legend.html')).replace(/&lt;(\/?(?:details|summary|p))&gt;/g,'<$1>').replace(/\{a:(\w+)\|([^}]+)\}/g,(m,id,label)=>`<a href="${LEGEND_LINKS[id]}" target="_blank" rel="noopener">${label}</a>`)}
