@@ -1261,16 +1261,29 @@ function draw(){
 let last=performance.now();
 // Boucle d’animation : limite le pas de temps, met à jour le jeu, le dessine et programme l’image suivante.
 function loop(t){if(streetViewLayer.classList.contains('visible')){last=t;requestAnimationFrame(loop);return}const dt=Math.min(.05,(t-last)/1000);last=t;stepZoomGlide(dt);update(dt);draw();requestAnimationFrame(loop)}
-// Attach the route panel under the search bar, lined up with its right edge, on every screen size (including the cylinder).
-const searchbarEl=document.getElementById('searchbar');
+// Directions panel: bottom left, sitting right above the season (Appearance) button and lined up with its left edge.
+// On the cylinder the Appearance button stays near the middle of the wall, so the panel stays in front of people too.
+const searchbarEl=document.getElementById('searchbar'),appearanceEl=document.getElementById('appearanceControl');
 function placeRoutePanel(){
- const bar=searchbarEl.getBoundingClientRect(),width=Math.min(Math.max(bar.width,Math.min(340,innerWidth-24)),innerWidth-24);
- const right=Math.min(Math.max(12,innerWidth-bar.right),innerWidth-width-12);
+ const anchor=appearanceEl.getBoundingClientRect(),bar=searchbarEl.getBoundingClientRect();
+ const width=Math.min(document.body.classList.contains('panorama-display')?520:340,innerWidth-24);
+ const left=Math.max(12,Math.min(anchor.left,innerWidth-width-12));
+ // Stack above anything below it in the same columns: the 360 button and an open fun-fact card.
+ let ceiling=anchor.top;
+ const overlapsX=r=>r.width&&r.left<left+width&&r.right>left;
+ const btn=document.getElementById('view360Btn');if(btn){const r=btn.getBoundingClientRect();if(overlapsX(r))ceiling=Math.min(ceiling,r.top)}
+ if(box.classList.contains('open')){const h=box.offsetHeight,w=box.offsetWidth,cl=innerWidth/2-w/2,ct=innerHeight-16-h;if(cl<left+width&&cl+w>left)ceiling=Math.min(ceiling,ct)}
+ const bottom=innerHeight-ceiling+8;
  const set=(prop,value)=>routeInfo.style.setProperty(prop,value,'important');
- set('box-sizing','border-box');const chip=document.getElementById('discoveryChip'),chipBottom=chip&&innerWidth<=520?chip.getBoundingClientRect().bottom:0;set('top',Math.round(Math.max(bar.bottom,chipBottom)+8)+'px');set('right',Math.round(right)+'px');set('left','auto');set('bottom','auto');set('transform','none');set('width',Math.round(width)+'px');set('max-width','none');set('max-height',Math.round(Math.max(160,Math.min(innerHeight*.55,innerHeight-bar.bottom-28)))+'px');
+ set('box-sizing','border-box');set('top','auto');set('right','auto');set('transform','none');set('max-width','none');
+ set('left',Math.round(left)+'px');set('bottom',Math.round(bottom)+'px');set('width',Math.round(width)+'px');
+ // Never taller than the space between the search bar and the Appearance button.
+ // Top limit: below the search bar, and below the ★ counter when they share the same column (phones).
+ let topLimit=bar.bottom;const chip=document.getElementById('discoveryChip');if(chip){const r=chip.getBoundingClientRect();if(overlapsX(r))topLimit=Math.max(topLimit,r.bottom)}
+ set('max-height',Math.round(Math.max(140,ceiling-topLimit-16))+'px');
 }
 addEventListener('resize',placeRoutePanel);
-placeRoutePanel();
+placeRoutePanel();requestAnimationFrame(placeRoutePanel);
 // ===== Apply the current language to everything on screen =====
 let startStatusKey='start.status.initial',keyStatusKey='';
 function setStartStatus(key){startStatusKey=key;startStatus.textContent=t(key)}
@@ -1344,10 +1357,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&streetViewClickMode&&!street
 function factCardSize(){if(box.classList.contains('open'))return {w:box.offsetWidth,h:box.offsetHeight};
  box.style.visibility='hidden';box.style.display='block';const size={w:box.offsetWidth,h:box.offsetHeight};box.style.display='';box.style.visibility='';return size}
 function place360Button(){
+ requestAnimationFrame(()=>typeof placeRoutePanel==='function'&&placeRoutePanel());
  const card=factCardSize(),w=view360Btn.offsetWidth,gap=20,besideLeft=innerWidth/2+card.w/2+gap,bottom=16;
  const set=(k,v)=>view360Btn.style.setProperty(k,v);
  if(besideLeft+w+12<=innerWidth){set('left',Math.round(besideLeft)+'px');set('right','auto');set('bottom',`calc(env(safe-area-inset-bottom,0px) + ${bottom}px)`)}
- else{set('left','auto');set('right','12px');const lift=box.classList.contains('open')?card.h+12:(innerWidth<=520?56:0);set('bottom',`calc(env(safe-area-inset-bottom,0px) + ${bottom+lift}px)`)}
+ else{set('left','auto');set('right','12px');const lift=box.classList.contains('open')?card.h+12:0;set('bottom',`calc(env(safe-area-inset-bottom,0px) + ${bottom+lift}px)`)}
 }
 addEventListener('resize',place360Button);
 if(window.ResizeObserver)new ResizeObserver(place360Button).observe(box);
